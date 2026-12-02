@@ -1,0 +1,24 @@
+:root{--tinta:#2b2118;--papel:#faf6ef;--acento:#8a2f2f;--suave:#e9dfcf;--gris:#6b5f53}
+*{box-sizing:border-box}
+body{margin:0;font-family:Georgia,"Times New Roman",serif;color:var(--tinta);background:var(--papel);line-height:1.65;font-size:18px}
+header{background:var(--tinta);color:var(--papel)}
+.barra{max-width:960px;margin:0 auto;padding:14px 20px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+.marca{font-size:1.2rem;font-weight:bold;color:var(--papel);text-decoration:none;letter-spacing:.02em}
+nav a{color:var(--suave);text-decoration:none;margin-left:18px;font-size:.95rem;font-family:system-ui,sans-serif}
+nav a:hover,nav a.activo{color:#fff;border-bottom:2px solid var(--acento)}
+main{max-width:760px;margin:0 auto;padding:40px 20px 60px}
+h1{font-size:2.2rem;line-height:1.2;margin:.2em 0 .4em}
+h2{font-size:1.4rem;margin-top:2em;color:var(--acento)}
+a{color:var(--acento)}
+.lema{font-size:1.25rem;color:var(--gris);font-style:italic}
+.tarjetas{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px;margin:24px 0}
+.tarjeta{background:#fff;border:1px solid var(--suave);border-radius:6px;padding:18px;text-decoration:none;color:var(--tinta);display:block}
+.tarjeta:hover{border-color:var(--acento)}
+.tarjeta h3{margin:.1em 0 .3em;font-size:1.1rem}
+.tarjeta p{margin:0;font-size:.95rem;color:var(--gris)}
+.etiqueta{display:inline-block;font-family:system-ui,sans-serif;font-size:.75rem;padding:2px 8px;border-radius:10px;background:var(--suave);color:var(--tinta)}
+.etiqueta.ok{background:#d9e8d2}.etiqueta.curso{background:#f3e3b8}
+table{border-collapse:collapse;width:100%;font-size:.95rem}
+th,td{text-align:left;padding:8px;border-bottom:1px solid var(--suave)}
+.boton{display:inline-block;background:var(--acento);color:#fff;padding:10px 20px;border-radius:4px;text-decoration:none;font-family:system-ui,sans-serif;margin-top:10px}
+footer{border-top:1px solid var(--suave);text-align:center;padding:24px 20px;color:var(--gris);font-size:.85rem;font-family:system-ui,sans-serif}

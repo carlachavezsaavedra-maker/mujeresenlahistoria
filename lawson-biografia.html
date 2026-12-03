@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Louisa Lawson, biografía · Voces de la historia</title>
+<meta name="description" content="Quién fue Louisa Lawson, poeta, editora y sufragista australiana que fundó The Dawn, la revista hecha por mujeres para mujeres.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&family=Public+Sans:wght@400;600&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+  /* Componentes de la biografía. Heredan tipografía y color del sitio. */
+  .bio-pestanas{display:flex; flex-wrap:wrap; gap:2px; margin:28px 0 0; border-bottom:1px solid rgba(0,0,0,.15)}
+  .bio-pestanas button{font:inherit; font-size:.9rem; background:none; border:none; border-bottom:3px solid transparent;
+    padding:12px 14px; margin-bottom:-1px; cursor:pointer; color:inherit; opacity:.6}
+  .bio-pestanas button:hover{opacity:1; background:rgba(0,0,0,.04)}
+  .bio-pestanas button[aria-selected="true"]{opacity:1; font-weight:600; border-bottom-color:currentColor}
+  .bio-panel{padding:26px 0 6px}
+  .bio-panel[hidden]{display:none}
+  .bio-panel h2{margin:0 0 14px}
+  .bio-panel p{max-width:66ch}
+
+  .bio-par{display:flex; flex-wrap:wrap; gap:20px; margin:0 0 24px}
+  .bio-par figure{flex:1 1 200px; max-width:250px; margin:0}
+  .bio-fig img{width:100%; height:auto; display:block}
+  .bio-fig figcaption{font-size:.8rem; opacity:.7; margin-top:7px}
+  .bio-retrato{float:right; max-width:220px; margin:4px 0 18px 26px}
+  @media (max-width:640px){.bio-retrato{float:none; max-width:100%; margin:0 0 20px}}
+
+  .bio-bandera{max-width:320px; margin:0 0 24px}
+  .bio-bandera svg{width:100%; height:auto; display:block; border:1px solid rgba(0,0,0,.15)}
+
+  .bio-datos{list-style:none; margin:26px 0 0; padding:0; border-top:1px solid rgba(0,0,0,.12)}
+  .bio-datos li{padding:11px 0; border-bottom:1px solid rgba(0,0,0,.12); font-size:.95rem}
+  .bio-datos b{display:block; font-size:.78rem; letter-spacing:.06em; text-transform:uppercase; opacity:.65}
+
+  .bio-tiempo{margin:46px 0 0; border-top:1px solid rgba(0,0,0,.12); padding-top:26px}
+  .bio-hitos{list-style:none; margin:0; padding:0; border-left:2px solid rgba(0,0,0,.12)}
+  .bio-hito{position:relative; padding-left:26px}
+  .bio-hito::before{content:""; position:absolute; left:-7px; top:16px; width:12px; height:12px; border-radius:50%;
+    background:#fff; border:2px solid currentColor; opacity:.45}
+  .bio-hito.abierto::before{opacity:1; background:currentColor}
+  .bio-hito button{display:block; width:100%; text-align:left; background:none; border:none; cursor:pointer;
+    font:inherit; font-size:1.05rem; color:inherit; padding:10px 0}
+  .bio-hito button .bio-ano{font-weight:600; margin-right:12px}
+  .bio-hito .bio-detalle{padding:0 0 14px; font-size:.95rem; max-width:60ch; opacity:.85}
+  .bio-hito .bio-detalle[hidden]{display:none}
+
+  #bio-mapa{height:500px; border:1px solid rgba(0,0,0,.15)}
+  .leaflet-popup-content{font-size:.9rem; line-height:1.5}
+  .bio-leyenda{display:flex; flex-wrap:wrap; gap:18px; margin-top:14px; font-size:.82rem; opacity:.7}
+  .bio-leyenda span{display:flex; align-items:center; gap:7px}
+  .bio-punto{width:12px; height:12px; border-radius:50%; background:#15365a; display:inline-block}
+  .bio-trazo{width:22px; border-top:3px dashed #3d5f84; display:inline-block}
+  @media (max-width:640px){#bio-mapa{height:380px}}
+</style>
+</head>
+<body>
+<header><div class="barra">
+<a class="marca" href="index.html">Voces de la historia</a>
+<nav><a href="index.html">Inicio</a><a href="autoras.html">Colección</a><a href="como-se-traduce.html">Cómo se traduce</a><a href="guias.html">Guías</a><a href="actividades.html">Piensa la historia</a><a href="sumate.html">Participa</a><a href="equipo.html">Equipo</a><a href="difunde.html">Difunde</a></nav>
+</div></header>
+<main>
+
+<p class="forma" style="--c:var(--c-oral)"><span></span>HACER HISTORIA EN LA PRENSA</p>
+<h1>Louisa Lawson</h1>
+<p class="lema">1848–1920 · Australia</p>
+
+<figure class="fig bio-fig bio-retrato">
+  <img src="lawson.jpg" alt="Retrato de Louisa Lawson.">
+  <figcaption>Louisa Lawson.</figcaption>
+</figure>
+
+<p>Poeta, editora y sufragista. Fundó <i>The Dawn</i>, la revista hecha por mujeres para mujeres.</p>
+
+<div class="bio-pestanas" role="tablist" aria-label="Secciones de la biografía">
+  <button role="tab" id="bt1" aria-controls="bp1" aria-selected="true">Origen</button>
+  <button role="tab" id="bt2" aria-controls="bp2" aria-selected="false" tabindex="-1">Escritura y prensa</button>
+  <button role="tab" id="bt3" aria-controls="bp3" aria-selected="false" tabindex="-1">The Dawn</button>
+  <button role="tab" id="bt4" aria-controls="bp4" aria-selected="false" tabindex="-1">Sufragio</button>
+  <button role="tab" id="bt5" aria-controls="bp5" aria-selected="false" tabindex="-1">Australia</button>
+  <button role="tab" id="bt6" aria-controls="bp6" aria-selected="false" tabindex="-1">Mapa</button>
+</div>
+
+<section class="bio-panel" id="bp1" role="tabpanel" aria-labelledby="bt1">
+  <h2>Origen</h2>
+  <p>Louisa Lawson nació el 17 de febrero de 1848 en una estación rural cerca de Mudgee, en Nueva Gales del Sur. Fue la segunda de doce hijos de Henry Albury y Harriet Winn.</p>
+  <p>Albury era su apellido de soltera, y el de Lawson le vino del matrimonio. Es además la madre del poeta Henry Lawson, aunque ella misma merece ser conocida por derecho propio.</p>
+</section>
+
+<section class="bio-panel" id="bp2" role="tabpanel" aria-labelledby="bt2" hidden>
+  <h2>Escritura y prensa</h2>
+  <p>En 1887 compró <i>The Republican</i>, un periódico en apuros, y escribió y editó casi todo su contenido junto con su hijo Henry. Esa experiencia le dio el oficio que usaría después.</p>
+  <p>También escribió poesía y relatos, y hacia 1904 publicó un libro propio, <i>Dert and Do</i>.</p>
+</section>
+
+<section class="bio-panel" id="bp3" role="tabpanel" aria-labelledby="bt3" hidden>
+  <h2>The Dawn</h2>
+  <p>La publicó por primera vez el 15 de mayo de 1888, bajo el seudónimo de Dora Falconer. Anunció que la revista daría a conocer los agravios contra las mujeres, pelearía sus batallas y reclamaría su voto.</p>
+  <p>Fue un éxito comercial inmediato. En 1889 ya empleaba a diez mujeres, entre ellas tipógrafas, y la revista salió cada mes hasta 1905. Lawson escribió la mayoría de los editoriales, entre ellos «The Strike Question», que traducimos aquí. Su imprenta también publicó en 1894 el primer libro de su hijo Henry.</p>
+</section>
+
+<section class="bio-panel" id="bp4" role="tabpanel" aria-labelledby="bt4" hidden>
+  <h2>Sufragio</h2>
+  <p>En mayo de 1889 lanzó la campaña por el voto femenino y anunció el Dawn Club, un lugar donde las mujeres discutían reformas y practicaban hablar en público.</p>
+  <p>El club se convirtió en el centro del movimiento sufragista de Sídney. En 1891, la Liga por el Sufragio Femenino de Nueva Gales del Sur pudo imprimir sus folletos gratis en la oficina de <i>The Dawn</i>. Cuando las mujeres obtuvieron el voto en 1902, la presentaron ante los parlamentarios como «la madre del sufragio» del estado.</p>
+</section>
+
+<section class="bio-panel" id="bp5" role="tabpanel" aria-labelledby="bt5" hidden>
+  <h2>El país donde escribió</h2>
+  <p>Australia es un país-continente de unos 7,7 millones de kilómetros cuadrados, cuya capital es Canberra. Lo habitan desde hace decenas de miles de años los pueblos aborígenes y de las islas del Estrecho de Torres.</p>
+  <p>Lawson nació en 1848, cuando Nueva Gales del Sur era una colonia británica. Australia como país nació en 1901, cuando las colonias se federaron y pasaron a ser estados. Ella ya había encabezado, desde su revista, la campaña por el voto femenino en su colonia, que se logró en 1902.</p>
+  <ul class="bio-datos">
+    <li><b>Capital</b> Canberra</li>
+    <li><b>Federación</b> 1 de enero de 1901</li>
+    <li><b>División</b> seis estados y dos territorios continentales</li>
+    <li><b>Pueblos originarios</b> aborígenes y habitantes del Estrecho de Torres</li>
+    <li><b>Voto femenino en Nueva Gales del Sur</b> 1902</li>
+  </ul>
+</section>
+
+<section class="bio-panel" id="bp6" role="tabpanel" aria-labelledby="bt6" hidden>
+  <h2>Mapa de su vida</h2>
+  <p>Los puntos marcan los lugares ligados a su biografía y a su memoria.</p>
+  <div id="bio-mapa"></div>
+  <div class="bio-leyenda">
+    <span><i class="bio-punto"></i> Lugares</span>
+  </div>
+</section>
+
+<section class="bio-tiempo">
+  <h2>Línea de tiempo</h2>
+  <p><small>Haz clic en cada hito para abrirlo.</small></p>
+  <ul class="bio-hitos" id="bio-hitos"></ul>
+</section>
+
+<p><a href="autora-lawson.html">← Volver a la ficha de Louisa Lawson</a></p>
+
+</main>
+<footer>Los textos originales son de dominio público. Las traducciones, notas y biografías pertenecen a quienes las elaboraron; la licencia de uso está por definir.<br>Idea y dirección: Dra. Carla Chávez Saavedra.<br>Biografía elaborada a partir del <i>Australian Dictionary of Biography</i>, el <i>Australian Women’s Register</i> y fuentes del patrimonio de Nueva Gales del Sur y de Victoria.</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+(function(){
+  "use strict";
+
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('.bio-pestanas [role="tab"]'));
+  var mapaListo = false;
+
+  function activar(tab){
+    tabs.forEach(function(t){
+      var abierto = (t === tab);
+      t.setAttribute('aria-selected', abierto ? 'true' : 'false');
+      t.tabIndex = abierto ? 0 : -1;
+      document.getElementById(t.getAttribute('aria-controls')).hidden = !abierto;
+    });
+    if (tab.id === 'bt6') dibujarMapa();
+  }
+
+  tabs.forEach(function(tab, i){
+    tab.addEventListener('click', function(){ activar(tab); });
+    tab.addEventListener('keydown', function(e){
+      var salto = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+      if (!salto) return;
+      e.preventDefault();
+      var siguiente = tabs[(i + salto + tabs.length) % tabs.length];
+      siguiente.focus();
+      activar(siguiente);
+    });
+  });
+
+  Array.prototype.forEach.call(document.querySelectorAll('.bio-fig img'), function(img){
+    function ocultar(){ var fig = img.parentNode; if (fig) fig.style.display = 'none'; }
+    img.addEventListener('error', ocultar);
+    if (img.complete && img.naturalWidth === 0) ocultar();
+  });
+
+  var hitos = [
+    ['1848', 'Nace cerca de Mudgee', 'Nace el 17 de febrero en una estación rural cerca de Mudgee, en Nueva Gales del Sur, con el apellido Albury.'],
+    ['1887', 'Compra The Republican', 'Adquiere un periódico en apuros y, junto con su hijo Henry, escribe y edita casi todo su contenido.'],
+    ['1888', 'Funda The Dawn', 'El 15 de mayo sale el primer número, con el seudónimo de Dora Falconer. Desde entonces será una revista hecha por mujeres para mujeres.'],
+    ['1889', 'El Dawn Club y la campaña sufragista', 'En mayo lanza la campaña por el voto femenino y anuncia el Dawn Club. Ese año ya emplea a diez mujeres.'],
+    ['1894', 'El primer libro de Henry', 'La imprenta de The Dawn publica el primer libro de su hijo, Short Stories in Prose and Verse.'],
+    ['1902', 'Las mujeres votan', 'Nueva Gales del Sur aprueba el voto femenino y la presentan ante el Parlamento como la madre del sufragio del estado.'],
+    ['1905', 'Cierra The Dawn', 'La revista deja de salir tras diecisiete años de publicación mensual.'],
+    ['1920', 'Muere', 'Muere el 12 de agosto de 1920.']
+  ];
+
+  var lista = document.getElementById('bio-hitos');
+  hitos.forEach(function(h, i){
+    var li = document.createElement('li');
+    li.className = 'bio-hito';
+    var id = 'bio-detalle-' + i;
+    li.innerHTML = '<button type="button" aria-expanded="false" aria-controls="' + id + '">' +
+      '<span class="bio-ano">' + h[0] + '</span>' + h[1] + '</button>' +
+      '<div class="bio-detalle" id="' + id + '" hidden>' + h[2] + '</div>';
+    var boton = li.querySelector('button');
+    var detalle = li.querySelector('.bio-detalle');
+    boton.addEventListener('click', function(){
+      var abierto = detalle.hidden;
+      detalle.hidden = !abierto;
+      boton.setAttribute('aria-expanded', abierto ? 'true' : 'false');
+      li.classList.toggle('abierto', abierto);
+    });
+    lista.appendChild(li);
+  });
+
+  var lugares = [
+    [-32.5936, 149.5878, 'Mudgee, Nueva Gales del Sur', 'Nació en 1848 en una estación rural cerca de este pueblo.'],
+    [-33.8688, 151.2093, 'Sídney', 'Aquí fundó The Dawn en 1888 y llevó adelante su imprenta, su club y su campaña sufragista.'],
+    [-35.2809, 149.1300, 'Canberra', 'Un suburbio y un edificio público de la capital llevan su nombre en su memoria.']
+  ];
+
+  var rutas = [];
+
+  function dibujarMapa(){
+    if (mapaListo) return;
+    mapaListo = true;
+
+    var mapa = L.map('bio-mapa', { scrollWheelZoom: false });
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 18,
+      attribution: '&copy; colaboradores de <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+    }).addTo(mapa);
+
+    var icono = L.divIcon({
+      className: '',
+      html: '<div style="width:14px;height:14px;border-radius:50%;background:#15365a;border:2.5px solid #f2c75c;box-shadow:0 1px 4px rgba(0,0,0,.4)"></div>',
+      iconSize: [14, 14], iconAnchor: [7, 7], popupAnchor: [0, -8]
+    });
+
+    var grupo = [];
+    lugares.forEach(function(l){
+      L.marker([l[0], l[1]], { icon: icono, title: l[2] }).addTo(mapa)
+        .bindPopup('<b>' + l[2] + '</b><br>' + l[3]);
+      grupo.push([l[0], l[1]]);
+    });
+
+    rutas.forEach(function(r){
+      L.polyline(r.puntos, { color: '#3d5f84', weight: 3, opacity: .85, dashArray: '7 7' })
+        .addTo(mapa).bindPopup('<b>' + r.nombre + '</b><br>Trazado aproximado.');
+    });
+
+    mapa.fitBounds(L.latLngBounds(grupo).pad(0.12));
+    setTimeout(function(){ mapa.invalidateSize(); }, 120);
+  }
+})();
+</script>
+</body>
+</html>

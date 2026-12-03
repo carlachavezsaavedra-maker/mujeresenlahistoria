@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>E. Pauline Johnson (Tekahionwake) — Voces de la historia</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+  :root{
+    --tinta:#15365a;
+    --tinta-suave:#3d5f84;
+    --oro:#f2c75c;
+    --papel:#fbf8f3;
+    --papel-hondo:#f2ece1;
+    --linea:#d9d0c1;
+    --texto:#241f1a;
+    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Times New Roman", serif;
+    --sans: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; background:var(--papel); color:var(--texto);
+    font-family:var(--sans); font-size:17px; line-height:1.65;
+    -webkit-font-smoothing:antialiased;
+  }
+  .ficha{max-width:860px; margin:0 auto; padding:0 24px 64px}
+
+  /* Encabezado */
+  header.cabecera{padding:56px 0 28px; border-bottom:3px solid var(--tinta)}
+  .nombre{
+    font-family:var(--serif); font-weight:700; color:var(--tinta);
+    font-size:clamp(2.1rem,6vw,3.3rem); line-height:1.08; margin:0 0 6px;
+  }
+  .nombre .nativo{display:block; font-style:italic; font-weight:400; font-size:.52em; color:var(--tinta-suave); margin-top:10px}
+  .fechas{font-family:var(--serif); font-style:italic; color:var(--tinta-suave); margin:0 0 18px; font-size:1.05rem}
+  .entrada{font-size:1.12rem; max-width:62ch; margin:0}
+  .entrada b{background:linear-gradient(transparent 62%, var(--oro) 62%); font-weight:600}
+
+  /* Imágenes */
+  figure.ilustra{margin:0 0 24px}
+  figure.ilustra img{width:100%; height:auto; display:block; border:1px solid var(--linea); border-radius:2px}
+  figure.ilustra figcaption{font-size:.8rem; line-height:1.5; color:var(--tinta-suave); margin-top:8px}
+  figure.retrato{float:right; max-width:225px; margin:6px 0 20px 28px}
+  figure.bandera{max-width:330px}
+  .par{display:flex; flex-wrap:wrap; gap:20px; margin-bottom:26px}
+  .par figure.ilustra{flex:1 1 210px; max-width:260px; margin:0}
+  figure.bandera svg{width:100%; height:auto; display:block; border:1px solid var(--linea)}
+
+  ul.datos{list-style:none; margin:26px 0 0; padding:0; border-top:1px solid var(--linea)}
+  ul.datos li{padding:11px 0; border-bottom:1px solid var(--linea); font-size:.95rem}
+  ul.datos b{display:block; font-family:var(--serif); color:var(--tinta); font-weight:700; font-size:.88rem; letter-spacing:.03em; text-transform:uppercase}
+
+  /* Pestañas */
+  .pestanas{display:flex; flex-wrap:wrap; gap:2px; margin:0; padding:0; list-style:none; border-bottom:1px solid var(--linea)}
+  .pestanas button{
+    font-family:var(--sans); font-size:.9rem; letter-spacing:.02em;
+    background:none; border:none; border-bottom:3px solid transparent;
+    padding:16px 14px; margin-bottom:-1px; cursor:pointer; color:var(--tinta-suave);
+  }
+  .pestanas button:hover{color:var(--tinta); background:var(--papel-hondo)}
+  .pestanas button[aria-selected="true"]{color:var(--tinta); font-weight:600; border-bottom-color:var(--oro)}
+  .pestanas button:focus-visible{outline:2px solid var(--tinta); outline-offset:-2px}
+  .panel{padding:30px 0 10px; animation:aparece .25s ease}
+  .panel[hidden]{display:none}
+  @keyframes aparece{from{opacity:0; transform:translateY(6px)} to{opacity:1; transform:none}}
+  .panel h2{font-family:var(--serif); color:var(--tinta); font-size:1.5rem; margin:0 0 14px}
+  .panel p{max-width:66ch; margin:0 0 16px}
+
+  /* Cita */
+  blockquote.cita{
+    margin:34px 0 0; padding:22px 26px; background:var(--papel-hondo);
+    border-left:5px solid var(--oro); font-family:var(--serif); font-size:1.22rem;
+    font-style:italic; color:var(--tinta);
+  }
+  blockquote.cita footer{font-family:var(--sans); font-style:normal; font-size:.82rem; color:var(--tinta-suave); margin-top:12px}
+
+  /* Línea de tiempo */
+  .tiempo{margin:52px 0 0; border-top:1px solid var(--linea); padding-top:30px}
+  .tiempo h2{font-family:var(--serif); color:var(--tinta); font-size:1.35rem; margin:0 0 6px}
+  .tiempo .pista{font-size:.85rem; color:var(--tinta-suave); margin:0 0 22px}
+  .hitos{list-style:none; margin:0; padding:0; border-left:2px solid var(--linea)}
+  .hito{position:relative; padding:0 0 4px 26px}
+  .hito::before{
+    content:""; position:absolute; left:-7px; top:16px; width:12px; height:12px;
+    border-radius:50%; background:var(--papel); border:2px solid var(--tinta-suave); transition:.2s;
+  }
+  .hito.abierto::before{background:var(--oro); border-color:var(--tinta)}
+  .hito button{
+    display:block; width:100%; text-align:left; background:none; border:none; cursor:pointer;
+    padding:10px 0; font-family:var(--serif); font-size:1.05rem; color:var(--tinta);
+  }
+  .hito button .ano{font-weight:700; margin-right:12px}
+  .hito button:hover{color:#000}
+  .hito button:focus-visible{outline:2px solid var(--tinta); outline-offset:2px}
+  .hito .detalle{padding:0 0 14px; font-size:.95rem; color:#3b342c; max-width:60ch}
+  .hito .detalle[hidden]{display:none}
+
+  /* Mapa */
+  #mapa{height:520px; border:1px solid var(--linea); border-radius:3px; background:var(--papel-hondo)}
+  .leaflet-popup-content{font-family:var(--sans); font-size:.9rem; line-height:1.5; margin:14px 16px}
+  .leaflet-popup-content h3{font-family:var(--serif); color:var(--tinta); font-size:1.05rem; margin:0 0 6px}
+  .leyenda-mapa{display:flex; flex-wrap:wrap; gap:18px; margin:16px 0 0; font-size:.84rem; color:var(--tinta-suave)}
+  .leyenda-mapa span{display:flex; align-items:center; gap:7px}
+  .punto{width:12px; height:12px; border-radius:50%; background:var(--tinta); display:inline-block}
+  .trazo{width:22px; height:0; border-top:3px dashed var(--tinta-suave); display:inline-block}
+
+  footer.pie{margin-top:52px; padding-top:22px; border-top:1px solid var(--linea); font-size:.86rem; color:var(--tinta-suave)}
+  footer.pie a{color:var(--tinta)}
+
+  @media (max-width:640px){
+    body{font-size:16px}
+    .ficha{padding:0 18px 48px}
+    .pestanas button{padding:13px 10px; font-size:.84rem}
+    #mapa{height:400px}
+  }
+</style>
+</head>
+<body>
+<main class="ficha">
+
+  <header class="cabecera">
+    <figure class="ilustra retrato">
+      <img src="img/retrato-johnson.jpg" alt="Retrato de E. Pauline Johnson">
+      <figcaption>E. Pauline Johnson, Tekahionwake, hacia 1895.</figcaption>
+    </figure>
+    <h1 class="nombre">E. Pauline Johnson<span class="nativo">Tekahionwake</span></h1>
+    <p class="fechas">Chiefswood, Ontario, 1861 — Vancouver, 7 de marzo de 1913</p>
+    <p class="entrada">Poeta y narradora mohawk. Recogió de viva voz las <b>leyendas squamish</b> que hoy traducimos.</p>
+  </header>
+
+  <nav>
+    <div class="pestanas" role="tablist" aria-label="Secciones de la ficha">
+      <button role="tab" id="t1" aria-controls="p1" aria-selected="true">Origen</button>
+      <button role="tab" id="t2" aria-controls="p2" aria-selected="false" tabindex="-1">Formación</button>
+      <button role="tab" id="t3" aria-controls="p3" aria-selected="false" tabindex="-1">Escritura y escenario</button>
+      <button role="tab" id="t4" aria-controls="p4" aria-selected="false" tabindex="-1">Vancouver y las leyendas</button>
+      <button role="tab" id="t5" aria-controls="p5" aria-selected="false" tabindex="-1">Canadá</button>
+      <button role="tab" id="t6" aria-controls="p6" aria-selected="false" tabindex="-1">Mapa</button>
+    </div>
+  </nav>
+
+  <section class="panel" id="p1" role="tabpanel" aria-labelledby="t1">
+    <h2>Origen</h2>
+    <div class="par">
+      <figure class="ilustra">
+        <img src="img/chiefswood.jpg" alt="La casa de Chiefswood">
+        <figcaption>Chiefswood, la casa familiar, hoy sitio histórico nacional de Canadá.</figcaption>
+      </figure>
+      <figure class="ilustra">
+        <img src="img/rio-grand.jpg" alt="El río Grand">
+        <figcaption>El río Grand, en cuyas orillas se levanta Chiefswood.</figcaption>
+      </figure>
+    </div>
+    <p>Fue la hija menor de G. H. M. Johnson (Onwanonsyshon), jefe principal de las Seis Naciones, y de Emily S. Howells, inglesa nacida en Bristol y criada en Canadá.</p>
+    <p>Por el lado paterno descendía de una de las cincuenta familias nobles de la confederación que fundó Hiawatha hace más de cuatrocientos años, la Hermandad de las Cinco Naciones, a la que los misioneros y exploradores franceses llamarían después iroquesa. Por su lealtad a la Corona británica, esos pueblos recibieron las tierras ribereñas del río Grand, en el condado de Brant, Ontario. Allí, en la finca familiar de Chiefswood, nació Johnson.</p>
+  </section>
+
+  <section class="panel" id="p2" role="tabpanel" aria-labelledby="t2" hidden>
+    <h2>Formación</h2>
+    <p>No asistió a la escuela formal ni a la universidad. Lo que sabía lo aprendió leyendo.</p>
+    <p>Antes de cumplir doce años ya conocía a Scott, Longfellow, Byron y Shakespeare, además del <em>Spectator</em> de Addison, los ensayos de Foster y la obra de Owen Meredith.</p>
+  </section>
+
+  <section class="panel" id="p3" role="tabpanel" aria-labelledby="t3" hidden>
+    <h2>Escritura y escenario</h2>
+    <p>Sus primeros poemas aparecieron en <em>Gems of Poetry</em>, de Nueva York, y en <em>The Week</em>, de Toronto. Después llegaron el <em>New York Independent</em>, <em>Toronto Saturday Night</em> y buena parte de las revistas importantes de América y de Inglaterra.</p>
+    <p>De ahí pasó al escenario, donde recitaba sus propios poemas con un talento natural que la volvió célebre de un océano al otro. Una gira organizada por su amigo Frank Yeigh le permitió viajar a Londres, y allí John Lane publicó <em>The White Wampum</em> en la Bodley Head. Volvió a Canadá, hizo su primera gira hasta la costa del Pacífico y, con los años, cruzó las Rocallosas diecinueve veces. En 1903 publicó <em>Canadian Born</em> y en 1906 se presentó en el Steinway Hall de Londres bajo el patrocinio de lord y lady Strathcona.</p>
+  </section>
+
+  <section class="panel" id="p4" role="tabpanel" aria-labelledby="t4" hidden>
+    <h2>Vancouver y las leyendas</h2>
+    <figure class="ilustra">
+      <img src="img/siwash-rock.jpg" alt="Siwash Rock, en Stanley Park">
+      <figcaption>Siwash Rock, en Stanley Park, cerca del lugar donde quedaron sus cenizas.</figcaption>
+    </figure>
+    <p>Dejó la vida pública para instalarse en Vancouver y dedicarse a escribir. Los años de viaje por el noroeste canadiense terminaron por pasarle la cuenta. Había recorrido la antigua ruta de Battleford antes de que llegara el ferrocarril, ochocientas cincuenta millas del camino de Cariboo hasta los yacimientos de oro, y había remontado en canoa ríos que casi nadie navegaba.</p>
+    <p>Enfermó y quedó casi un año inválida. Un grupo de vecinos formó entonces un fideicomiso para reunir y publicar sus últimas obras en su beneficio, y entre ellas estaban estas leyendas indígenas, que había recogido con enorme esmero. Murió el 7 de marzo de 1913 y, según su última voluntad, sus cenizas quedaron en Stanley Park, a la vista y al alcance del sonido de Siwash Rock.</p>
+    <blockquote class="cita">
+      Amaba la vida con una devoción apasionada, casi conmovedora por su intensidad.
+      <footer>Editorial del <em>Vancouver Daily Province</em>, 8 de marzo de 1913</footer>
+    </blockquote>
+  </section>
+
+  <section class="panel" id="p5" role="tabpanel" aria-labelledby="t5" hidden>
+    <h2>El país donde escribió</h2>
+
+    <figure class="ilustra bandera">
+      <svg viewBox="0 0 1000 500" role="img" aria-label="Bandera de Canadá">
+        <rect width="1000" height="500" fill="#fff"/>
+        <rect width="250" height="500" fill="#D52B1E"/>
+        <rect x="750" width="250" height="500" fill="#D52B1E"/>
+        <path transform="translate(500,250) scale(1.22)" fill="#D52B1E"
+              d="M 0,-100 L 16,-44 L 32,-52 L 22,-22 L 58,-32 L 56,-6 L 88,2 L 44,18 L 52,44 L 9,46 L 9,100
+                 L -9,100 L -9,46 L -52,44 L -44,18 L -88,2 L -56,-6 L -58,-32 L -22,-22 L -32,-52 L -16,-44 Z"/>
+      </svg>
+      <figcaption>La bandera de la hoja de arce se adoptó el 15 de febrero de 1965, medio siglo después de la muerte de Johnson. Ella nunca la vio.</figcaption>
+    </figure>
+
+    <p>Canadá es el segundo país más extenso del mundo, con cerca de diez millones de kilómetros cuadrados, poco más de trece veces la superficie de Chile. Lo forman diez provincias y tres territorios, y tiene dos lenguas oficiales, el inglés y el francés. Su capital es Ottawa, aunque la mayoría de su población vive en una franja angosta, cerca de la frontera con Estados Unidos.</p>
+
+    <p>Johnson nació en 1861, seis años antes de que la Confederación creara el país tal como lo conocemos. Su tierra natal se llamaba entonces Canadá Oeste, y hoy es la provincia de Ontario. Murió en Columbia Británica, en la otra orilla del continente, cuando Vancouver era una ciudad fundada apenas unas décadas antes.</p>
+
+    <ul class="datos">
+      <li><b>Superficie</b> 9.984.670 km², el segundo país más grande después de Rusia</li>
+      <li><b>Lenguas oficiales</b> inglés y francés</li>
+      <li><b>División</b> diez provincias y tres territorios</li>
+      <li><b>Confederación</b> 1 de julio de 1867</li>
+      <li><b>Pueblos originarios</b> Primeras Naciones, inuit y métis</li>
+      <li><b>Las Seis Naciones del río Grand</b> la comunidad donde nació Johnson, una de las más pobladas del país</li>
+    </ul>
+  </section>
+
+  <section class="panel" id="p6" role="tabpanel" aria-labelledby="t6" hidden>
+    <h2>Mapa de una vida en movimiento</h2>
+    <p>Los puntos marcan los lugares de su biografía. Los trazos, las rutas que recorrió en sus años de giras.</p>
+    <div id="mapa"></div>
+    <div class="leyenda-mapa">
+      <span><i class="punto"></i> Lugares</span>
+      <span><i class="trazo"></i> Rutas recorridas, trazado aproximado</span>
+    </div>
+  </section>
+
+  <section class="tiempo">
+    <h2>Línea de tiempo</h2>
+    <p class="pista">Haz clic en cada hito para abrirlo.</p>
+    <ul class="hitos" id="hitos"></ul>
+  </section>
+
+  <footer class="pie">
+    <p>El texto original de <em>Legends of Vancouver</em> (1911) está disponible en <a href="https://www.gutenberg.org/cache/epub/3478/pg3478.html">Project Gutenberg</a>.</p>
+    <p>La biografía viene de la nota de la edición original, en dominio público. Voces de la historia.</p>
+  </footer>
+
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+(function(){
+  "use strict";
+
+  /* ---------- Pestañas ---------- */
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('[role="tab"]'));
+  var mapaListo = false;
+
+  function activar(tab){
+    tabs.forEach(function(t){
+      var abierto = (t === tab);
+      t.setAttribute('aria-selected', abierto ? 'true' : 'false');
+      t.tabIndex = abierto ? 0 : -1;
+      document.getElementById(t.getAttribute('aria-controls')).hidden = !abierto;
+    });
+    if (tab.id === 't6') dibujarMapa();
+  }
+
+  tabs.forEach(function(tab, i){
+    tab.addEventListener('click', function(){ activar(tab); });
+    tab.addEventListener('keydown', function(e){
+      var salto = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+      if (!salto) return;
+      e.preventDefault();
+      var siguiente = tabs[(i + salto + tabs.length) % tabs.length];
+      siguiente.focus();
+      activar(siguiente);
+    });
+  });
+
+  /* ---------- Imágenes que aún no existen ---------- */
+  Array.prototype.forEach.call(document.querySelectorAll('figure.ilustra img'), function(img){
+    function ocultar(){
+      var fig = img.parentNode;
+      if (fig) fig.style.display = 'none';
+    }
+    img.addEventListener('error', ocultar);
+    if (img.complete && img.naturalWidth === 0) ocultar();
+  });
+
+  /* ---------- Línea de tiempo ---------- */
+  var hitos = [
+    ['1861', 'Nace en Chiefswood', 'Nace en la finca de su padre, en las tierras que las Seis Naciones recibieron a orillas del río Grand, en el condado de Brant, Ontario.'],
+    ['1884', 'Primeros poemas publicados', 'Sus versos empiezan a aparecer en Gems of Poetry, de Nueva York, y en The Week, de Toronto, fundada por Goldwin Smith.'],
+    ['1895', 'The White Wampum', 'John Lane publica su primer libro de poemas en la Bodley Head, en Londres, tras una gira de recitales organizada por Frank Yeigh.'],
+    ['1903', 'Canadian Born', 'La casa George Morang, de Toronto, publica su segundo libro de poemas, también bien recibido.'],
+    ['1906', 'Steinway Hall', 'Debuta en esa sala londinense bajo el patrocinio de lord y lady Strathcona. Al año siguiente vuelve a Londres y regresa recitando por Estados Unidos.'],
+    ['1909', 'Se radica en Vancouver', 'Deja el trabajo público para dedicarse a escribir en la ciudad que adopta como suya.'],
+    ['1911', 'Legends of Vancouver', 'Un fideicomiso de vecinos reúne y publica sus últimas obras en su beneficio, entre ellas las leyendas que había recogido con enorme esmero.'],
+    ['1913', 'Muere en Vancouver', 'Muere el 7 de marzo. Sus cenizas quedan en Stanley Park, a la vista y al alcance del sonido de Siwash Rock.']
+  ];
+
+  var lista = document.getElementById('hitos');
+  hitos.forEach(function(h, i){
+    var li = document.createElement('li');
+    li.className = 'hito';
+    var id = 'detalle-' + i;
+    li.innerHTML =
+      '<button type="button" aria-expanded="false" aria-controls="' + id + '">' +
+        '<span class="ano">' + h[0] + '</span>' + h[1] +
+      '</button>' +
+      '<div class="detalle" id="' + id + '" hidden>' + h[2] + '</div>';
+    var boton = li.querySelector('button');
+    var detalle = li.querySelector('.detalle');
+    boton.addEventListener('click', function(){
+      var abierto = detalle.hidden;
+      detalle.hidden = !abierto;
+      boton.setAttribute('aria-expanded', abierto ? 'true' : 'false');
+      li.classList.toggle('abierto', abierto);
+    });
+    lista.appendChild(li);
+  });
+
+  /* ---------- Mapa ---------- */
+  var lugares = [
+    [51.4545, -2.5879, 'Bristol, Inglaterra', 'Ciudad natal de su madre, Emily S. Howells, que después hizo de Canadá su país de adopción.'],
+    [43.0719, -80.1114, 'Chiefswood, río Grand, Ontario', 'La finca de su padre, en las tierras que las Seis Naciones recibieron a orillas del río Grand. Aquí nació Johnson y aquí pasó su infancia.'],
+    [43.1394, -80.2644, 'Brantford, Ontario', 'Dos años en la Central School, el tramo más largo de su breve escolaridad formal.'],
+    [40.7128, -74.0060, 'Nueva York', 'Gems of Poetry y el New York Independent, dos de las primeras publicaciones que acogieron sus poemas.'],
+    [43.6532, -79.3832, 'Toronto', 'The Week, fundada por Goldwin Smith, y Toronto Saturday Night. También la ciudad de su amigo Frank Yeigh, que organizó la gira de recitales con la que pudo viajar a Inglaterra.'],
+    [51.5103, -0.1398, 'Londres', 'John Lane publicó aquí The White Wampum en la Bodley Head. En 1906 recitó en el Steinway Hall con el patrocinio de lord y lady Strathcona.'],
+    [47.5615, -52.7126, 'Terranova y las provincias marítimas', 'Dio allí una larga serie de recitales antes de su segundo viaje a Inglaterra, en 1906.'],
+    [49.0300, -118.4400, 'El Boundary country, Columbia Británica', 'Lo recorrió en los días románticos de los primeros colonos, cuando todavía no llegaba el ferrocarril.'],
+    [52.7417, -108.2983, 'Battleford, Saskatchewan', 'Recorrió la antigua ruta de Battleford antes de que pasara el ferrocarril.'],
+    [53.0686, -121.5181, 'Barkerville, camino de Cariboo', 'Ochocientas cincuenta millas hasta los yacimientos de oro, uno de sus viajes más duros.'],
+    [49.2827, -123.1207, 'Vancouver', 'Dejó los escenarios para instalarse aquí y escribir. En esta ciudad recogió las leyendas squamish.'],
+    [49.3045, -123.1583, 'Siwash Rock, Stanley Park', 'Sus cenizas quedaron en el parque, a la vista y al alcance del sonido de la roca. Es también el escenario de una de las leyendas que traducimos.']
+  ];
+
+  var rutas = [
+    { nombre: 'Camino de Cariboo, hasta los yacimientos de oro',
+      puntos: [[49.5606,-121.4297],[50.2317,-121.5823],[51.0917,-121.5897],[51.6400,-121.2950],[52.9784,-122.4927],[53.0686,-121.5181]] },
+    { nombre: 'Antigua ruta de Battleford, antes del ferrocarril',
+      puntos: [[50.4452,-104.6189],[52.1332,-106.6700],[52.7417,-108.2983]] },
+    { nombre: 'Cruce de las Rocallosas, diecinueve veces en dieciséis años',
+      puntos: [[49.2827,-123.1207],[50.6745,-120.3273],[50.9981,-118.1957],[51.3961,-116.4894],[51.1784,-115.5708],[51.0447,-114.0719]] }
+  ];
+
+  function dibujarMapa(){
+    if (mapaListo) return;
+    mapaListo = true;
+
+    var mapa = L.map('mapa', { scrollWheelZoom: false });
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 18,
+      attribution: '&copy; colaboradores de <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+    }).addTo(mapa);
+
+    var icono = L.divIcon({
+      className: '',
+      html: '<div style="width:14px;height:14px;border-radius:50%;background:#15365a;border:2.5px solid #f2c75c;box-shadow:0 1px 4px rgba(0,0,0,.4)"></div>',
+      iconSize: [14, 14],
+      iconAnchor: [7, 7],
+      popupAnchor: [0, -8]
+    });
+
+    var grupo = [];
+    lugares.forEach(function(l){
+      var m = L.marker([l[0], l[1]], { icon: icono, title: l[2] }).addTo(mapa);
+      m.bindPopup('<h3>' + l[2] + '</h3>' + l[3]);
+      grupo.push([l[0], l[1]]);
+    });
+
+    rutas.forEach(function(r){
+      L.polyline(r.puntos, {
+        color: '#3d5f84', weight: 3, opacity: .85, dashArray: '7 7'
+      }).addTo(mapa).bindPopup('<h3>' + r.nombre + '</h3>Trazado aproximado.');
+    });
+
+    mapa.fitBounds(L.latLngBounds(grupo).pad(0.12));
+    setTimeout(function(){ mapa.invalidateSize(); }, 120);
+  }
+})();
+</script>
+</body>
+</html>
